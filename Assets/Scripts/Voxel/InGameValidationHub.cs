@@ -24,11 +24,11 @@ namespace Suburbia.Voxel
 
         private readonly (Vector3 posVoxel, Vector3 lookVoxel, string name)[] _views =
         {
-            (new Vector3(20f, 8f, 63f), new Vector3(132f, 8f, 63f), "Street Axis"),
-            (new Vector3(22f, 10f, 30f), new Vector3(60f, 8f, 63f), "South Liminal"),
-            (new Vector3(22f, 10f, 96f), new Vector3(60f, 8f, 63f), "North Liminal"),
-            (new Vector3(82f, 14f, 63f), new Vector3(150f, 8f, 63f), "Long Void"),
-            (new Vector3(140f, 12f, 63f), new Vector3(24f, 8f, 63f), "Deep Block"),
+            (new Vector3(40f, 16f, 126f), new Vector3(264f, 16f, 126f), "Street Axis"),
+            (new Vector3(44f, 20f, 60f), new Vector3(120f, 16f, 126f), "South Liminal"),
+            (new Vector3(44f, 20f, 192f), new Vector3(120f, 16f, 126f), "North Liminal"),
+            (new Vector3(164f, 28f, 126f), new Vector3(300f, 16f, 126f), "Long Void"),
+            (new Vector3(280f, 24f, 126f), new Vector3(48f, 16f, 126f), "Deep Block"),
         };
 
         private void Start()
