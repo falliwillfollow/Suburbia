@@ -4,11 +4,11 @@ namespace Suburbia.Voxel
 {
     public static class GameConfig
     {
-        public const int ChunkSize = 32;
+        public const int ChunkSize = 16;
         public const int ChunkVoxelCount = ChunkSize * ChunkSize * ChunkSize;
         public const int PaddedChunkSize = ChunkSize + 2;
         public const int PaddedChunkVoxelCount = PaddedChunkSize * PaddedChunkSize * PaddedChunkSize;
-        public const float VoxelWorldSize = 0.1f;
+        public const float VoxelWorldSize = 0.2f;
 
         public const int WorldChunksX = 10;
         public const int WorldChunksY = 2;

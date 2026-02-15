@@ -4,8 +4,6 @@ namespace Suburbia.Voxel
 
     public static class TestSceneBuilder
     {
-        private const int ResolutionScale = 2;
-
         private const int RoadMinZ = 58;
         private const int RoadMaxZ = 69;
         private const int SouthSidewalkMinZ = 54;
@@ -31,34 +29,27 @@ namespace Suburbia.Voxel
         private const int RoofBaseY = 11;
         private const int RoofPeakY = 14;
 
-        private static readonly Vector3Int PrimaryChimneyBaseMinBase = new(150, 2, 112);
-        private static readonly Vector3Int PrimaryChimneyBaseMaxBase = new(151, 6, 113);
-        private static readonly Vector3Int PrimaryChimneyProbeBase = new(150, 15, 112);
+        public static readonly Vector3 PlayerSpawnVoxel = new(20f, 8f, 63f);
+        public static readonly Vector3 PlayerLookVoxel = new(132f, 8f, 63f);
 
-        private static int BaseWorldSizeX => GameConfig.WorldSizeX / ResolutionScale;
-        private static int BaseWorldSizeZ => GameConfig.WorldSizeZ / ResolutionScale;
+        public static readonly Vector3Int PrimaryChimneyBaseMin = new(150, 2, 112);
+        public static readonly Vector3Int PrimaryChimneyBaseMax = new(151, 6, 113);
+        public static readonly Vector3Int PrimaryChimneyProbe = new(150, 15, 112);
 
-        public static readonly Vector3 PlayerSpawnVoxel = ScaleVector(20f, 8f, 63f);
-        public static readonly Vector3 PlayerLookVoxel = ScaleVector(132f, 8f, 63f);
+        public static readonly Vector3Int RoadBaseProbe = new(10, 0, 63);
+        public static readonly Vector3Int RoadSurfaceProbe = new(10, 2, 63);
+        public static readonly Vector3Int SouthSidewalkProbe = new(10, 2, 55);
+        public static readonly Vector3Int NorthSidewalkProbe = new(10, 2, 72);
 
-        public static readonly Vector3Int PrimaryChimneyBaseMin = ScaleRangeMin(PrimaryChimneyBaseMinBase.x, PrimaryChimneyBaseMinBase.y, PrimaryChimneyBaseMinBase.z);
-        public static readonly Vector3Int PrimaryChimneyBaseMax = ScaleRangeMax(PrimaryChimneyBaseMaxBase.x, PrimaryChimneyBaseMaxBase.y, PrimaryChimneyBaseMaxBase.z);
-        public static readonly Vector3Int PrimaryChimneyProbe = ScaleVector(PrimaryChimneyProbeBase.x, PrimaryChimneyProbeBase.y, PrimaryChimneyProbeBase.z);
+        public static readonly Vector3Int SouthHouseWallProbe = new(17, 8, 33);
+        public static readonly Vector3Int SouthHouseInnerWallProbe = new(18, 8, 32);
+        public static readonly Vector3Int SouthHouseWindowProbe = new(24, 6, 33);
+        public static readonly Vector3Int SouthHouseRoofProbe = new(24, 14, 22);
 
-        public static readonly Vector3Int RoadBaseProbe = ScaleVector(10, 0, 63);
-        public static readonly Vector3Int RoadSurfaceProbe = ScaleVector(10, 2, 63);
-        public static readonly Vector3Int SouthSidewalkProbe = ScaleVector(10, 2, 55);
-        public static readonly Vector3Int NorthSidewalkProbe = ScaleVector(10, 2, 72);
-
-        public static readonly Vector3Int SouthHouseWallProbe = ScaleVector(17, 8, 33);
-        public static readonly Vector3Int SouthHouseInnerWallProbe = ScaleVector(18, 8, 32);
-        public static readonly Vector3Int SouthHouseWindowProbe = ScaleVector(24, 6, 33);
-        public static readonly Vector3Int SouthHouseRoofProbe = ScaleVector(24, 14, 22);
-
-        public static readonly Vector3Int StreetLightProbe = ScaleVector(14, 10, SouthSidewalkMaxZ);
-        public static readonly Vector3Int MailboxProbe = ScaleVector(15, 5, SouthSidewalkMaxZ);
-        public static readonly Vector3Int FenceProbe = ScaleVector(12, 3, SouthLotMinZ);
-        public static readonly Vector3Int TreeCanopyProbe = ScaleVector(19, 9, 12);
+        public static readonly Vector3Int StreetLightProbe = new(14, 10, SouthSidewalkMaxZ);
+        public static readonly Vector3Int MailboxProbe = new(15, 5, SouthSidewalkMaxZ);
+        public static readonly Vector3Int FenceProbe = new(12, 3, SouthLotMinZ);
+        public static readonly Vector3Int TreeCanopyProbe = new(19, 9, 12);
 
         public static readonly Vector3Int PersistenceProbe = SouthHouseWallProbe;
 
@@ -73,20 +64,20 @@ namespace Suburbia.Voxel
 
         private static void FillGround(VoxelWorld world)
         {
-            FillBox(world, 0, 0, 0, BaseWorldSizeX - 1, 0, BaseWorldSizeZ - 1, MaterialId.Dirt);
-            FillBox(world, 0, 1, 0, BaseWorldSizeX - 1, 1, BaseWorldSizeZ - 1, MaterialId.Grass);
+            FillBox(world, 0, 0, 0, GameConfig.WorldSizeX - 1, 0, GameConfig.WorldSizeZ - 1, MaterialId.Dirt);
+            FillBox(world, 0, 1, 0, GameConfig.WorldSizeX - 1, 1, GameConfig.WorldSizeZ - 1, MaterialId.Grass);
         }
 
         private static void BuildRoadAndWalkways(VoxelWorld world)
         {
-            FillBox(world, 0, 0, RoadMinZ, BaseWorldSizeX - 1, 1, RoadMaxZ, MaterialId.Gravel);
-            FillBox(world, 0, 1, RoadMinZ, BaseWorldSizeX - 1, 2, RoadMaxZ, MaterialId.Asphalt);
+            FillBox(world, 0, 0, RoadMinZ, GameConfig.WorldSizeX - 1, 1, RoadMaxZ, MaterialId.Gravel);
+            FillBox(world, 0, 1, RoadMinZ, GameConfig.WorldSizeX - 1, 2, RoadMaxZ, MaterialId.Asphalt);
 
-            FillBox(world, 0, 1, SouthSidewalkMinZ, BaseWorldSizeX - 1, 2, SouthSidewalkMaxZ, MaterialId.Concrete);
-            FillBox(world, 0, 1, NorthSidewalkMinZ, BaseWorldSizeX - 1, 2, NorthSidewalkMaxZ, MaterialId.Concrete);
+            FillBox(world, 0, 1, SouthSidewalkMinZ, GameConfig.WorldSizeX - 1, 2, SouthSidewalkMaxZ, MaterialId.Concrete);
+            FillBox(world, 0, 1, NorthSidewalkMinZ, GameConfig.WorldSizeX - 1, 2, NorthSidewalkMaxZ, MaterialId.Concrete);
 
-            FillBox(world, 0, 2, SouthSidewalkMaxZ, BaseWorldSizeX - 1, 2, SouthSidewalkMaxZ, MaterialId.Concrete);
-            FillBox(world, 0, 2, NorthSidewalkMinZ, BaseWorldSizeX - 1, 2, NorthSidewalkMinZ, MaterialId.Concrete);
+            FillBox(world, 0, 2, SouthSidewalkMaxZ, GameConfig.WorldSizeX - 1, 2, SouthSidewalkMaxZ, MaterialId.Concrete);
+            FillBox(world, 0, 2, NorthSidewalkMinZ, GameConfig.WorldSizeX - 1, 2, NorthSidewalkMinZ, MaterialId.Concrete);
         }
 
         private static void BuildResidentialBlocks(VoxelWorld world)
@@ -343,7 +334,7 @@ namespace Suburbia.Voxel
 
         private static void BuildStreetLights(VoxelWorld world)
         {
-            for (int x = 14; x <= BaseWorldSizeX - 14; x += 24)
+            for (int x = 14; x <= GameConfig.WorldSizeX - 14; x += 24)
             {
                 BuildStreetLight(world, x, SouthSidewalkMaxZ, armDir: 1);
                 BuildStreetLight(world, x, NorthSidewalkMinZ, armDir: -1);
@@ -363,34 +354,34 @@ namespace Suburbia.Voxel
         {
             FillBox(
                 world,
-                PrimaryChimneyBaseMinBase.x,
+                PrimaryChimneyBaseMin.x,
                 0,
-                PrimaryChimneyBaseMinBase.z,
-                PrimaryChimneyBaseMaxBase.x,
-                PrimaryChimneyBaseMaxBase.y,
-                PrimaryChimneyBaseMaxBase.z,
+                PrimaryChimneyBaseMin.z,
+                PrimaryChimneyBaseMax.x,
+                PrimaryChimneyBaseMax.y,
+                PrimaryChimneyBaseMax.z,
                 MaterialId.Concrete);
 
             FillBox(
                 world,
-                PrimaryChimneyBaseMinBase.x,
-                PrimaryChimneyBaseMaxBase.y + 1,
-                PrimaryChimneyBaseMinBase.z,
-                PrimaryChimneyBaseMaxBase.x,
+                PrimaryChimneyBaseMin.x,
+                PrimaryChimneyBaseMax.y + 1,
+                PrimaryChimneyBaseMin.z,
+                PrimaryChimneyBaseMax.x,
                 20,
-                PrimaryChimneyBaseMaxBase.z,
+                PrimaryChimneyBaseMax.z,
                 MaterialId.Brick);
 
-            for (int y = PrimaryChimneyBaseMaxBase.y + 1; y <= 20; y++)
+            for (int y = PrimaryChimneyBaseMax.y + 1; y <= 20; y++)
             {
-                for (int z = PrimaryChimneyBaseMinBase.z - 1; z <= PrimaryChimneyBaseMaxBase.z + 1; z++)
+                for (int z = PrimaryChimneyBaseMin.z - 1; z <= PrimaryChimneyBaseMax.z + 1; z++)
                 {
-                    for (int x = PrimaryChimneyBaseMinBase.x - 1; x <= PrimaryChimneyBaseMaxBase.x + 1; x++)
+                    for (int x = PrimaryChimneyBaseMin.x - 1; x <= PrimaryChimneyBaseMax.x + 1; x++)
                     {
-                        bool insideTower = x >= PrimaryChimneyBaseMinBase.x &&
-                                           x <= PrimaryChimneyBaseMaxBase.x &&
-                                           z >= PrimaryChimneyBaseMinBase.z &&
-                                           z <= PrimaryChimneyBaseMaxBase.z;
+                        bool insideTower = x >= PrimaryChimneyBaseMin.x &&
+                                           x <= PrimaryChimneyBaseMax.x &&
+                                           z >= PrimaryChimneyBaseMin.z &&
+                                           z <= PrimaryChimneyBaseMax.z;
                         if (!insideTower)
                         {
                             Set(world, x, y, z, MaterialId.Air);
@@ -410,21 +401,13 @@ namespace Suburbia.Voxel
             int maxZ,
             MaterialId material)
         {
-            int sxMin = ScaleInt(minX);
-            int syMin = ScaleInt(minY);
-            int szMin = ScaleInt(minZ);
-
-            int sxMax = ScaleInt(maxX + 1) - 1;
-            int syMax = ScaleInt(maxY + 1) - 1;
-            int szMax = ScaleInt(maxZ + 1) - 1;
-
-            for (int z = szMin; z <= szMax; z++)
+            for (int z = minZ; z <= maxZ; z++)
             {
-                for (int y = syMin; y <= syMax; y++)
+                for (int y = minY; y <= maxY; y++)
                 {
-                    for (int x = sxMin; x <= sxMax; x++)
+                    for (int x = minX; x <= maxX; x++)
                     {
-                        world.SetVoxelSilently(x, y, z, (byte)material);
+                        Set(world, x, y, z, material);
                     }
                 }
             }
@@ -432,37 +415,7 @@ namespace Suburbia.Voxel
 
         private static void Set(VoxelWorld world, int x, int y, int z, MaterialId material)
         {
-            FillBox(world, x, y, z, x, y, z, material);
-        }
-
-        private static int ScaleInt(int value)
-        {
-            return value * ResolutionScale;
-        }
-
-        private static int ScaleRangeMaxInt(int value)
-        {
-            return ScaleInt(value + 1) - 1;
-        }
-
-        private static Vector3Int ScaleRangeMin(int x, int y, int z)
-        {
-            return new Vector3Int(ScaleInt(x), ScaleInt(y), ScaleInt(z));
-        }
-
-        private static Vector3Int ScaleRangeMax(int x, int y, int z)
-        {
-            return new Vector3Int(ScaleRangeMaxInt(x), ScaleRangeMaxInt(y), ScaleRangeMaxInt(z));
-        }
-
-        private static Vector3Int ScaleVector(int x, int y, int z)
-        {
-            return new Vector3Int(ScaleInt(x), ScaleInt(y), ScaleInt(z));
-        }
-
-        private static Vector3 ScaleVector(float x, float y, float z)
-        {
-            return new Vector3(x * ResolutionScale, y * ResolutionScale, z * ResolutionScale);
+            world.SetVoxelSilently(x, y, z, (byte)material);
         }
     }
 }
