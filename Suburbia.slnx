@@ -1,0 +1,6 @@
+﻿<Solution>
+  <Project Path="Suburbia.Voxel.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Suburbia.PlayModeTests.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+</Solution>
