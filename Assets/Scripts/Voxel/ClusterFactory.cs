@@ -108,6 +108,7 @@ namespace Suburbia.Voxel
             var vertices = new List<Vector3>(voxels.Length * 24);
             var normals = new List<Vector3>(voxels.Length * 24);
             var colors = new List<Color32>(voxels.Length * 24);
+            var uvs = new List<Vector2>(voxels.Length * 24);
             var triangles = new List<int>(voxels.Length * 36);
 
             for (int i = 0; i < voxels.Length; i++)
@@ -116,6 +117,7 @@ namespace Suburbia.Voxel
                 byte mat = voxels[i].MaterialId;
                 Color32 color = VoxelMaterialTable.Table[mat].Color;
                 color.a = VoxelMaterialTable.GetSurfaceResponse(mat);
+                float opacity = VoxelMaterialTable.GetOpacity(mat) / 255f;
 
                 for (int d = 0; d < NeighborOffsets.Length; d++)
                 {
@@ -124,7 +126,7 @@ namespace Suburbia.Voxel
                         continue;
                     }
 
-                    AddFace(vertices, normals, colors, triangles, v, d, color);
+                    AddFace(vertices, normals, colors, uvs, triangles, v, d, color, opacity);
                 }
             }
 
@@ -136,6 +138,7 @@ namespace Suburbia.Voxel
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
+            mesh.SetUVs(0, uvs);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return mesh;
@@ -341,10 +344,12 @@ namespace Suburbia.Voxel
             List<Vector3> vertices,
             List<Vector3> normals,
             List<Color32> colors,
+            List<Vector2> uvs,
             List<int> triangles,
             Vector3Int voxel,
             int directionIndex,
-            Color32 color)
+            Color32 color,
+            float opacity)
         {
             float s = GameConfig.VoxelWorldSize;
             int baseIndex = vertices.Count;
@@ -382,6 +387,12 @@ namespace Suburbia.Voxel
             colors.Add(color);
             colors.Add(color);
             colors.Add(color);
+
+            Vector2 uv = new Vector2(opacity, 0f);
+            uvs.Add(uv);
+            uvs.Add(uv);
+            uvs.Add(uv);
+            uvs.Add(uv);
 
             triangles.Add(baseIndex + 0);
             triangles.Add(baseIndex + 1);

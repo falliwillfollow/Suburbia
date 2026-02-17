@@ -10,9 +10,9 @@ namespace Suburbia.Voxel
         public const int PaddedChunkVoxelCount = PaddedChunkSize * PaddedChunkSize * PaddedChunkSize;
         public const float VoxelWorldSize = 0.2f;
 
-        public const int WorldChunksX = 10;
+        public const int WorldChunksX = 20;
         public const int WorldChunksY = 2;
-        public const int WorldChunksZ = 8;
+        public const int WorldChunksZ = 16;
 
         public const int WorldSizeX = WorldChunksX * ChunkSize;
         public const int WorldSizeY = WorldChunksY * ChunkSize;
@@ -33,7 +33,7 @@ namespace Suburbia.Voxel
         // Dynamic clusters
         public const int MaxActiveClusters = 200;
         public const int MaxTotalClusterColliders = 2000;
-        public const float ClusterSleepFreezeDelay = 2f;
+        public const float ClusterSleepFreezeDelay = 0.75f;
         public const float ClusterMaxAge = 30f;
         public const float ClusterDrag = 0.1f;
         public const float ClusterAngularDrag = 0.5f;
@@ -56,6 +56,7 @@ namespace Suburbia.Voxel
         Metal = 6,
         Asphalt = 7,
         Gravel = 8,
-        Shingle = 9
+        Shingle = 9,
+        Glass = 10
     }
 }

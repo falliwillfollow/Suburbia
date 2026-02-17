@@ -189,6 +189,7 @@ namespace Suburbia.Voxel
                 (byte)MaterialId.Dirt => new FractureProfile(2, 5),
                 (byte)MaterialId.Grass => new FractureProfile(2, 5),
                 (byte)MaterialId.Shingle => new FractureProfile(2, 4),
+                (byte)MaterialId.Glass => new FractureProfile(6, 8),
                 _ => new FractureProfile(1, GameConfig.MaxFracturePieces)
             };
         }

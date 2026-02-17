@@ -52,6 +52,7 @@ Shader "Suburbia/VoxelVertexColor"
                 float4 positionOS : POSITION;
                 half3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float2 uv : TEXCOORD0;
             };
 
             struct Varyings
@@ -63,6 +64,7 @@ Shader "Suburbia/VoxelVertexColor"
                 half4 color : COLOR;
                 half fogCoord : TEXCOORD3;
                 float4 shadowCoord : TEXCOORD4;
+                half opacity : TEXCOORD5;
             };
 
             Varyings vert(Attributes input)
@@ -76,6 +78,7 @@ Shader "Suburbia/VoxelVertexColor"
                 output.normalWS = NormalizeNormalPerVertex(normalInputs.normalWS);
                 output.viewDirWS = GetWorldSpaceViewDir(positionInputs.positionWS);
                 output.color = input.color;
+                output.opacity = saturate(input.uv.x);
                 output.fogCoord = ComputeFogFactor(positionInputs.positionCS.z);
                 output.shadowCoord = TransformWorldToShadowCoord(positionInputs.positionWS);
                 return output;

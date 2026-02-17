@@ -8,6 +8,7 @@ namespace Suburbia.Voxel
     {
         [SerializeField] private VoxelWorld voxelWorld;
         [SerializeField] private Material chunkMaterial;
+        [SerializeField] private Material glassMaterial;
 
         private readonly Dictionary<Vector3Int, ChunkRenderer> _chunkRenderers = new();
         private readonly List<Vector3Int> _dirtyBuffer = new();
@@ -20,7 +21,9 @@ namespace Suburbia.Voxel
 
         private NativeArray<Color32> _materialColors;
         private NativeArray<byte> _materialSurfaceResponse;
-        private bool _ownsMaterial;
+        private NativeArray<byte> _materialOpacity;
+        private bool _ownsChunkMaterial;
+        private bool _ownsGlassMaterial;
         private Transform _lodTarget;
         private float _nextLodUpdateTime;
 
@@ -44,13 +47,15 @@ namespace Suburbia.Voxel
                 {
                     name = "VoxelChunkMaterial"
                 };
-                _ownsMaterial = true;
+                _ownsChunkMaterial = true;
             }
 
             ConfigureVoxelMaterial(chunkMaterial);
+            EnsureGlassMaterial();
 
             _materialColors = VoxelMaterialTable.CreateColorArray(Allocator.Persistent);
             _materialSurfaceResponse = VoxelMaterialTable.CreateSurfaceResponseArray(Allocator.Persistent);
+            _materialOpacity = VoxelMaterialTable.CreateOpacityArray(Allocator.Persistent);
         }
 
         private void Start()
@@ -106,9 +111,31 @@ namespace Suburbia.Voxel
                 chunkObject.transform.localScale = Vector3.one * GameConfig.VoxelWorldSize;
 
                 ChunkRenderer chunkRenderer = chunkObject.AddComponent<ChunkRenderer>();
-                chunkRenderer.Initialize(coord, chunkMaterial);
+                chunkRenderer.Initialize(coord, chunkMaterial, glassMaterial);
                 _chunkRenderers.Add(coord, chunkRenderer);
             }
+        }
+
+        private void EnsureGlassMaterial()
+        {
+            if (glassMaterial != null)
+            {
+                return;
+            }
+
+            Shader glassShader = Shader.Find("Suburbia/VoxelGlass");
+            if (glassShader == null)
+            {
+                glassMaterial = chunkMaterial;
+                return;
+            }
+
+            glassMaterial = new Material(glassShader)
+            {
+                name = "VoxelGlassMaterial"
+            };
+            _ownsGlassMaterial = true;
+            ConfigureGlassMaterial(glassMaterial);
         }
 
         private void RebuildChunkList(List<Vector3Int> chunksToRebuild)
@@ -156,11 +183,17 @@ namespace Suburbia.Voxel
                             voxelWorld.ClearDirtyFlags(coord, true, true, false);
                             break;
                         case ChunkLodMode.Simplified:
-                            renderer.RebuildSimplified(chunkData, _materialColors, _materialSurfaceResponse);
+                            renderer.RebuildSimplified(chunkData, _materialColors, _materialSurfaceResponse, _materialOpacity);
                             voxelWorld.ClearDirtyFlags(coord, true, true, false);
                             break;
                         default:
-                            renderer.Rebuild(chunkData, _materialColors, _materialSurfaceResponse, rebuildMesh, rebuildCollider);
+                            renderer.Rebuild(
+                                chunkData,
+                                _materialColors,
+                                _materialSurfaceResponse,
+                                _materialOpacity,
+                                rebuildMesh,
+                                rebuildCollider);
                             voxelWorld.ClearDirtyFlags(coord, rebuildMesh, rebuildCollider, false);
                             break;
                     }
@@ -238,7 +271,7 @@ namespace Suburbia.Voxel
 
                 if (voxelWorld.TryGetChunk(coord, out ChunkData data))
                 {
-                    renderer.RebuildSimplified(data, _materialColors, _materialSurfaceResponse);
+                    renderer.RebuildSimplified(data, _materialColors, _materialSurfaceResponse, _materialOpacity);
                     voxelWorld.ClearDirtyFlags(coord, true, true, false);
                 }
                 else
@@ -264,7 +297,7 @@ namespace Suburbia.Voxel
 
                 if (voxelWorld.TryGetChunk(coord, out ChunkData data))
                 {
-                    renderer.Rebuild(data, _materialColors, _materialSurfaceResponse, true, true);
+                    renderer.Rebuild(data, _materialColors, _materialSurfaceResponse, _materialOpacity, true, true);
                     voxelWorld.ClearDirtyFlags(coord, true, true, false);
                 }
                 else
@@ -347,6 +380,44 @@ namespace Suburbia.Voxel
             }
         }
 
+        private static void ConfigureGlassMaterial(Material material)
+        {
+            if (material == null)
+            {
+                return;
+            }
+
+            if (material.HasProperty("_BaseAlpha"))
+            {
+                material.SetFloat("_BaseAlpha", 0.42f);
+            }
+
+            if (material.HasProperty("_TintStrength"))
+            {
+                material.SetFloat("_TintStrength", 0.78f);
+            }
+
+            if (material.HasProperty("_TintColor"))
+            {
+                material.SetColor("_TintColor", new Color(0.62f, 0.78f, 0.95f, 1f));
+            }
+
+            if (material.HasProperty("_Smoothness"))
+            {
+                material.SetFloat("_Smoothness", 0.96f);
+            }
+
+            if (material.HasProperty("_SpecularStrength"))
+            {
+                material.SetFloat("_SpecularStrength", 1.55f);
+            }
+
+            if (material.HasProperty("_ReflectionStrength"))
+            {
+                material.SetFloat("_ReflectionStrength", 1.35f);
+            }
+        }
+
         private void OnDestroy()
         {
             if (_materialColors.IsCreated)
@@ -359,9 +430,19 @@ namespace Suburbia.Voxel
                 _materialSurfaceResponse.Dispose();
             }
 
-            if (_ownsMaterial && chunkMaterial != null)
+            if (_materialOpacity.IsCreated)
+            {
+                _materialOpacity.Dispose();
+            }
+
+            if (_ownsChunkMaterial && chunkMaterial != null)
             {
                 Destroy(chunkMaterial);
+            }
+
+            if (_ownsGlassMaterial && glassMaterial != null)
+            {
+                Destroy(glassMaterial);
             }
         }
     }

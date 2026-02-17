@@ -32,6 +32,16 @@ public class VoxelPhase1PlayModeTests
             Object.Destroy(fly.gameObject);
         }
 
+        foreach (var doorNpc in Object.FindObjectsByType<DoorKnockingNpcController>(FindObjectsSortMode.None))
+        {
+            Object.Destroy(doorNpc.gameObject);
+        }
+
+        foreach (var resident in Object.FindObjectsByType<HouseResidentNpcController>(FindObjectsSortMode.None))
+        {
+            Object.Destroy(resident.gameObject);
+        }
+
         yield return null;
     }
 
@@ -55,7 +65,7 @@ public class VoxelPhase1PlayModeTests
         (VoxelWorld _, WorldRenderer __) = CreateWorld();
         yield return null;
 
-        Assert.AreEqual(10, VoxelMaterialTable.Table.Length);
+        Assert.AreEqual(11, VoxelMaterialTable.Table.Length);
 
         AssertMaterial(0, "Air", new Color32(0, 0, 0, 0));
         AssertMaterial(1, "Dirt", new Color32(120, 85, 50, 255));
@@ -67,6 +77,7 @@ public class VoxelPhase1PlayModeTests
         AssertMaterial(7, "Asphalt", new Color32(50, 50, 55, 255));
         AssertMaterial(8, "Gravel", new Color32(140, 135, 125, 255));
         AssertMaterial(9, "Shingle", new Color32(80, 60, 50, 255));
+        AssertMaterial(10, "Glass", new Color32(178, 206, 224, 255));
     }
 
     [UnityTest]
@@ -82,7 +93,7 @@ public class VoxelPhase1PlayModeTests
 
         AssertVoxel(world, TestSceneBuilder.SouthHouseWallProbe, MaterialId.Brick);
         AssertVoxel(world, TestSceneBuilder.SouthHouseInnerWallProbe, MaterialId.Wood);
-        AssertVoxel(world, TestSceneBuilder.SouthHouseWindowProbe, MaterialId.Air);
+        AssertVoxel(world, TestSceneBuilder.SouthHouseWindowProbe, MaterialId.Glass);
         AssertVoxel(world, TestSceneBuilder.SouthHouseRoofProbe, MaterialId.Shingle);
 
         AssertVoxel(world, TestSceneBuilder.StreetLightProbe, MaterialId.Metal);
@@ -182,6 +193,44 @@ public class VoxelPhase1PlayModeTests
         Assert.IsNotNull(capsule);
         Assert.IsTrue(rb.useGravity);
         Assert.IsTrue(rb.freezeRotation);
+    }
+
+    [UnityTest]
+    public IEnumerator NpcDoorRouteBuildsAndBootstrapSpawnsDoorKnocker()
+    {
+        var route = new List<NpcPatrolStop>();
+        TestSceneBuilder.BuildNpcDoorPatrolRoute(route);
+        Assert.GreaterOrEqual(route.Count, 8);
+
+        int doorStops = 0;
+        var seenHouseIndices = new HashSet<int>();
+        for (int i = 0; i < route.Count; i++)
+        {
+            if (route[i].IsDoor)
+            {
+                doorStops++;
+                Assert.GreaterOrEqual(route[i].HouseIndex, 0);
+                seenHouseIndices.Add(route[i].HouseIndex);
+            }
+        }
+
+        Assert.AreEqual(6, doorStops, "Expected one door stop per house (3 south + 3 north).");
+        Assert.AreEqual(6, seenHouseIndices.Count, "Expected one unique house index per door stop.");
+
+        var residentPlans = new List<HouseResidentPlan>();
+        TestSceneBuilder.BuildHouseResidentPlans(residentPlans);
+        Assert.AreEqual(6, residentPlans.Count, "Expected one resident plan per house.");
+
+        MethodInfo bootstrapMethod = typeof(VoxelBootstrap).GetMethod("EnsureRuntimeSetup", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.IsNotNull(bootstrapMethod);
+        bootstrapMethod.Invoke(null, null);
+
+        yield return null;
+
+        DoorKnockingNpcController npc = Object.FindFirstObjectByType<DoorKnockingNpcController>();
+        Assert.IsNotNull(npc, "Expected runtime bootstrap to spawn the door-knocking NPC.");
+        Assert.AreEqual(6, npc.DoorStopCount);
+        Assert.AreEqual(6, HouseResidentNpcController.RegisteredCount, "Expected one resident NPC per house.");
     }
 
     [UnityTest]

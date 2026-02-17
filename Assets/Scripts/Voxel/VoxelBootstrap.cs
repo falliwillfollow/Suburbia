@@ -64,6 +64,8 @@ namespace Suburbia.Voxel
             }
 
             EnsurePlayerExists();
+            EnsureHouseResidentsExist();
+            EnsureDoorKnockingNpcExists();
         }
 
         private static void EnsurePlayerExists()
@@ -86,7 +88,7 @@ namespace Suburbia.Voxel
 
             var cameraObject = new GameObject("PlayerCamera");
             cameraObject.transform.SetParent(playerObject.transform, false);
-            cameraObject.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            cameraObject.transform.localPosition = new Vector3(0f, 1.6f, 0f);
             cameraObject.tag = "MainCamera";
             cameraObject.AddComponent<Camera>();
             cameraObject.AddComponent<AudioListener>();
@@ -109,6 +111,49 @@ namespace Suburbia.Voxel
             if (playerObject.GetComponent<EditTool>() == null)
             {
                 playerObject.AddComponent<EditTool>();
+            }
+        }
+
+        private static void EnsureDoorKnockingNpcExists()
+        {
+            if (Object.FindFirstObjectByType<DoorKnockingNpcController>() != null)
+            {
+                return;
+            }
+
+            var npcObject = new GameObject("DoorKnockingNPC");
+            npcObject.AddComponent<DoorKnockingNpcController>();
+        }
+
+        private static void EnsureHouseResidentsExist()
+        {
+            var plans = new System.Collections.Generic.List<HouseResidentPlan>(8);
+            TestSceneBuilder.BuildHouseResidentPlans(plans);
+            if (plans.Count == 0)
+            {
+                return;
+            }
+
+            var existingByHouse = new System.Collections.Generic.Dictionary<int, HouseResidentNpcController>(plans.Count);
+            HouseResidentNpcController[] existing = Object.FindObjectsByType<HouseResidentNpcController>(FindObjectsSortMode.None);
+            for (int i = 0; i < existing.Length; i++)
+            {
+                if (existing[i].HouseIndex >= 0)
+                {
+                    existingByHouse[existing[i].HouseIndex] = existing[i];
+                }
+            }
+
+            for (int i = 0; i < plans.Count; i++)
+            {
+                HouseResidentPlan plan = plans[i];
+                if (!existingByHouse.TryGetValue(plan.HouseIndex, out HouseResidentNpcController resident) || resident == null)
+                {
+                    var residentObject = new GameObject($"HouseResidentNPC_{plan.HouseIndex}");
+                    resident = residentObject.AddComponent<HouseResidentNpcController>();
+                }
+
+                resident.Configure(plan, plan.HouseIndex);
             }
         }
     }

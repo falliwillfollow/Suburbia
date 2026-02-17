@@ -47,7 +47,23 @@ namespace Suburbia.Voxel
             242, // Metal
             126, // Asphalt
             96,  // Gravel
-            142  // Shingle
+            142, // Shingle
+            248  // Glass
+        };
+
+        private static readonly byte[] Opacity =
+        {
+            0,   // Air
+            255, // Dirt
+            255, // Grass
+            255, // Concrete
+            255, // Brick
+            255, // Wood
+            255, // Metal
+            255, // Asphalt
+            255, // Gravel
+            255, // Shingle
+            176  // Glass
         };
 
         public static readonly MaterialProperties[] Table =
@@ -62,6 +78,7 @@ namespace Suburbia.Voxel
             new("Asphalt", 2.3f, 0.4f, 0.6f, 0.8f, 0.1f, new Color32(50, 50, 55, 255)),
             new("Gravel", 1.5f, 0.1f, 1.0f, 0.7f, 0.05f, new Color32(140, 135, 125, 255)),
             new("Shingle", 1.1f, 0.3f, 0.5f, 0.7f, 0.1f, new Color32(80, 60, 50, 255)),
+            new("Glass", 2.5f, 0.25f, 1.0f, 0.35f, 0.03f, new Color32(178, 206, 224, 255)),
         };
 
         public static NativeArray<Color32> CreateColorArray(Allocator allocator)
@@ -86,6 +103,17 @@ namespace Suburbia.Voxel
             return response;
         }
 
+        public static NativeArray<byte> CreateOpacityArray(Allocator allocator)
+        {
+            var opacity = new NativeArray<byte>(Opacity.Length, allocator);
+            for (int i = 0; i < Opacity.Length; i++)
+            {
+                opacity[i] = Opacity[i];
+            }
+
+            return opacity;
+        }
+
         public static byte GetSurfaceResponse(byte materialId)
         {
             if (materialId < SurfaceResponse.Length)
@@ -94,6 +122,16 @@ namespace Suburbia.Voxel
             }
 
             return 64;
+        }
+
+        public static byte GetOpacity(byte materialId)
+        {
+            if (materialId < Opacity.Length)
+            {
+                return Opacity[materialId];
+            }
+
+            return 255;
         }
     }
 }

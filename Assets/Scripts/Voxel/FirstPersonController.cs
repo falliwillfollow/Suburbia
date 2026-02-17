@@ -11,6 +11,7 @@ namespace Suburbia.Voxel
         [SerializeField] private float jumpVelocity = 5f;
         [SerializeField] private float lookSensitivity = 0.14f;
         [SerializeField] private float groundedProbeDistance = 0.15f;
+        [SerializeField] private float eyeHeight = 1.6f;
         [SerializeField] private LayerMask groundMask = ~0;
 
         private Rigidbody _rigidbody;
@@ -33,10 +34,13 @@ namespace Suburbia.Voxel
             {
                 var cameraObject = new GameObject("PlayerCamera");
                 cameraObject.transform.SetParent(transform, false);
-                cameraObject.transform.localPosition = new Vector3(0f, 0.75f, 0f);
                 _camera = cameraObject.AddComponent<Camera>();
                 cameraObject.AddComponent<AudioListener>();
             }
+
+            Vector3 cameraLocal = _camera.transform.localPosition;
+            cameraLocal.y = eyeHeight;
+            _camera.transform.localPosition = cameraLocal;
 
             _rigidbody.freezeRotation = true;
             _rigidbody.interpolation = RigidbodyInterpolation.Interpolate;

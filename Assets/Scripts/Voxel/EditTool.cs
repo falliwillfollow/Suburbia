@@ -387,6 +387,7 @@ namespace Suburbia.Voxel
             if (keyboard.digit7Key.wasPressedThisFrame) _selectedMaterial = 7;
             if (keyboard.digit8Key.wasPressedThisFrame) _selectedMaterial = 8;
             if (keyboard.digit9Key.wasPressedThisFrame) _selectedMaterial = 9;
+            if (keyboard.digit0Key.wasPressedThisFrame) _selectedMaterial = 10;
         }
 
         private void OnGUI()

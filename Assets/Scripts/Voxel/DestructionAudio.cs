@@ -82,6 +82,7 @@ namespace Suburbia.Voxel
                 (byte)MaterialId.Asphalt => new ClipProfile(150f, 0.6f, 0.14f),
                 (byte)MaterialId.Grass => new ClipProfile(145f, 0.5f, 0.13f),
                 (byte)MaterialId.Shingle => new ClipProfile(230f, 0.45f, 0.13f),
+                (byte)MaterialId.Glass => new ClipProfile(1180f, 0.18f, 0.11f),
                 _ => new ClipProfile(220f, 0.5f, 0.14f)
             };
         }
@@ -99,6 +100,7 @@ namespace Suburbia.Voxel
                 (byte)MaterialId.Asphalt => new ClipProfile(130f, 0.6f, 0.2f),
                 (byte)MaterialId.Grass => new ClipProfile(120f, 0.5f, 0.18f),
                 (byte)MaterialId.Shingle => new ClipProfile(175f, 0.45f, 0.18f),
+                (byte)MaterialId.Glass => new ClipProfile(920f, 0.22f, 0.16f),
                 _ => new ClipProfile(180f, 0.55f, 0.2f)
             };
         }

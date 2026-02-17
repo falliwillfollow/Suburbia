@@ -15,12 +15,14 @@ namespace Suburbia.Voxel
         [ReadOnly] public NativeArray<byte> PaddedDetached;
         [ReadOnly] public NativeArray<Color32> MaterialColors;
         [ReadOnly] public NativeArray<byte> MaterialSurfaceResponse;
+        [ReadOnly] public NativeArray<byte> MaterialOpacity;
         public Color32 DetachedColor;
         public byte DetachedSurfaceResponse;
         public NativeList<Vector3> Vertices;
         public NativeList<Vector3> Normals;
         public NativeList<int> Triangles;
         public NativeList<Color32> Colors;
+        public NativeList<Vector2> UVs;
         public NativeArray<int> Mask;
 
         public void Execute()
@@ -219,12 +221,14 @@ namespace Suburbia.Voxel
             if (detached)
             {
                 Colors.Add(new Color32(DetachedColor.r, DetachedColor.g, DetachedColor.b, DetachedSurfaceResponse));
+                UVs.Add(new Vector2(1f, 0f));
             }
             else
             {
                 Color32 c = GetMaterialColor(materialId);
                 c.a = GetMaterialSurface(materialId);
                 Colors.Add(c);
+                UVs.Add(new Vector2(GetMaterialOpacity(materialId) / 255f, 0f));
             }
         }
 
@@ -246,6 +250,16 @@ namespace Suburbia.Voxel
             }
 
             return 64;
+        }
+
+        private byte GetMaterialOpacity(byte materialId)
+        {
+            if (materialId < MaterialOpacity.Length)
+            {
+                return MaterialOpacity[materialId];
+            }
+
+            return 255;
         }
 
         private static Vector3 ToVector3(int3 v)

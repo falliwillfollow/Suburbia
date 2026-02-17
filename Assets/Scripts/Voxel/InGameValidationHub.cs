@@ -11,6 +11,7 @@ namespace Suburbia.Voxel
         private VoxelWorld _world;
         private FirstPersonController _firstPerson;
         private QuickFlyController _fly;
+        private DoorKnockingNpcController _doorNpc;
 
         private bool _showHud = true;
         private float _smoothedFps = 60f;
@@ -24,11 +25,11 @@ namespace Suburbia.Voxel
 
         private readonly (Vector3 posVoxel, Vector3 lookVoxel, string name)[] _views =
         {
-            (new Vector3(20f, 8f, 63f), new Vector3(132f, 8f, 63f), "Street Axis"),
-            (new Vector3(22f, 10f, 30f), new Vector3(60f, 8f, 63f), "South Liminal"),
-            (new Vector3(22f, 10f, 96f), new Vector3(60f, 8f, 63f), "North Liminal"),
-            (new Vector3(82f, 14f, 63f), new Vector3(150f, 8f, 63f), "Long Void"),
-            (new Vector3(140f, 12f, 63f), new Vector3(24f, 8f, 63f), "Deep Block"),
+            (new Vector3(24f, 8f, 128f), new Vector3(260f, 8f, 128f), "Street Axis"),
+            (new Vector3(36f, 12f, 72f), new Vector3(120f, 8f, 128f), "South Liminal"),
+            (new Vector3(36f, 12f, 184f), new Vector3(120f, 8f, 128f), "North Liminal"),
+            (new Vector3(156f, 18f, 128f), new Vector3(300f, 10f, 128f), "Long Void"),
+            (new Vector3(292f, 14f, 128f), new Vector3(64f, 8f, 128f), "Deep Block"),
         };
 
         private void Start()
@@ -64,7 +65,7 @@ namespace Suburbia.Voxel
             _sb.Clear();
             _sb.AppendLine("F1 Toggle HUD | F2 Remesh All | F4 Cycle View | F6 Screenshot");
             _sb.AppendLine("Mouse MiddleClick lock look | Esc unlock | WASD/Arrows move | Shift sprint | Space jump");
-            _sb.AppendLine("Edit: LMB destroy brush | Shift+LMB beam cut | RMB place voxel | 1-9 material | Scroll brush size");
+            _sb.AppendLine("Edit: LMB destroy brush | Shift+LMB beam cut | RMB place voxel | 1-0 material | Scroll brush size");
             _sb.AppendLine("Persistence: F5 Save | F9 Load | F12 Reset");
             _sb.AppendLine();
             _sb.Append("FPS: ").Append(_smoothedFps.ToString("0.0")).AppendLine();
@@ -74,6 +75,17 @@ namespace Suburbia.Voxel
             _sb.Append("Mesh verts/tris: ").Append(_cachedVertices).Append(" / ").Append(_cachedTriangles).AppendLine();
             _sb.Append("Active clusters: ").Append(_cachedActiveClusters).AppendLine();
             _sb.Append("Viewpoint: ").Append(_views[_viewIndex].name).AppendLine();
+            if (_doorNpc != null)
+            {
+                _sb.Append("Door NPC route/doors: ").Append(_doorNpc.RouteCount).Append(" / ").Append(_doorNpc.DoorStopCount).AppendLine();
+                _sb.Append("Door NPC active house: ").Append(_doorNpc.ActiveDoorHouseIndex).AppendLine();
+            }
+            else
+            {
+                _sb.Append("Door NPC: not found").AppendLine();
+            }
+
+            _sb.Append("Resident NPCs: ").Append(HouseResidentNpcController.RegisteredCount).AppendLine();
 
             Transform activeTransform = GetActivePlayerTransform();
             if (activeTransform != null)
@@ -157,6 +169,11 @@ namespace Suburbia.Voxel
             if (_fly == null)
             {
                 _fly = Object.FindFirstObjectByType<QuickFlyController>();
+            }
+
+            if (_doorNpc == null)
+            {
+                _doorNpc = Object.FindFirstObjectByType<DoorKnockingNpcController>();
             }
         }
 
